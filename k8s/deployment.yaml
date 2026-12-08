@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: 2talk
+  namespace: default
+  labels:
+    app: 2talk
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: 2talk
+  template:
+    metadata:
+      labels:
+        app: 2talk
+    spec:
+      containers:
+        - name: 2talk
+          image: 2talk:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: 2talk-config
+          env:
+            - name: LLM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: 2talk-secrets
+                  key: LLM_API_KEY
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 20
